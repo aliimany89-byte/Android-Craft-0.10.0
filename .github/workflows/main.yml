@@ -20,6 +20,9 @@ jobs:
         with:
           channel: stable
 
+      - name: Create android scaffolding
+        run: flutter create . --project-name vectorlab --platforms=android
+
       - run: flutter pub get
       - run: flutter build apk --release
 
