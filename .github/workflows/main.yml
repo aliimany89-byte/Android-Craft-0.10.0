@@ -1,0 +1,36 @@
+name: Build VectorLab APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project
+        run: |
+          flutter create --org com.vectorlab --project-name vectorlab --platforms=android vectorlab_app
+          rm -f vectorlab_app/test/widget_test.dart
+          cp vectorlab_main.dart vectorlab_app/lib/main.dart
+
+      - name: Build APK
+        working-directory: vectorlab_app
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vectorlab-apk
+          path: vectorlab_app/build/app/outputs/flutter-apk/app-release.apk
